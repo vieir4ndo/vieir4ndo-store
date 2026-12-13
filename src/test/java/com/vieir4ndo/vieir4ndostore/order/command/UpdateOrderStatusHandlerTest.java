@@ -29,8 +29,6 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -114,9 +112,9 @@ class UpdateOrderStatusHandlerTest {
     @Test
     void nonOwnerNonAdminCannotUpdateOrder() {
         when(orderRepository.findById(100L)).thenReturn(Optional.of(order));
+        UpdateOrderStatusCommand command = new UpdateOrderStatusCommand(100L, "bob", false, OrderStatus.CANCELLED);
 
-        assertThatThrownBy(() ->
-                handler.handle(new UpdateOrderStatusCommand(100L, "bob", false, OrderStatus.CANCELLED)))
+        assertThatThrownBy(() -> handler.handle(command))
                 .isInstanceOf(AccessDeniedException.class);
 
         verify(orderRepository, never()).save(any());
@@ -126,9 +124,9 @@ class UpdateOrderStatusHandlerTest {
     @Test
     void ownerCannotPerformAdminOnlyTransition() {
         when(orderRepository.findById(100L)).thenReturn(Optional.of(order));
+        UpdateOrderStatusCommand command = new UpdateOrderStatusCommand(100L, "alice", false, OrderStatus.PAID);
 
-        assertThatThrownBy(() ->
-                handler.handle(new UpdateOrderStatusCommand(100L, "alice", false, OrderStatus.PAID)))
+        assertThatThrownBy(() -> handler.handle(command))
                 .isInstanceOf(AccessDeniedException.class);
 
         verify(orderRepository, never()).save(any());
@@ -138,9 +136,9 @@ class UpdateOrderStatusHandlerTest {
     void invalidTransitionThrowsBusinessException() {
         order.setStatus(OrderStatus.DELIVERED);
         when(orderRepository.findById(100L)).thenReturn(Optional.of(order));
+        UpdateOrderStatusCommand command = new UpdateOrderStatusCommand(100L, "admin", true, OrderStatus.PENDING);
 
-        assertThatThrownBy(() ->
-                handler.handle(new UpdateOrderStatusCommand(100L, "admin", true, OrderStatus.PENDING)))
+        assertThatThrownBy(() -> handler.handle(command))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("Cannot transition");
 
@@ -150,9 +148,9 @@ class UpdateOrderStatusHandlerTest {
     @Test
     void settingSameStatusThrowsBusinessException() {
         when(orderRepository.findById(100L)).thenReturn(Optional.of(order));
+        UpdateOrderStatusCommand command = new UpdateOrderStatusCommand(100L, "admin", true, OrderStatus.PENDING);
 
-        assertThatThrownBy(() ->
-                handler.handle(new UpdateOrderStatusCommand(100L, "admin", true, OrderStatus.PENDING)))
+        assertThatThrownBy(() -> handler.handle(command))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("already in status");
     }
@@ -160,9 +158,9 @@ class UpdateOrderStatusHandlerTest {
     @Test
     void orderNotFoundThrowsResourceNotFoundException() {
         when(orderRepository.findById(999L)).thenReturn(Optional.empty());
+        UpdateOrderStatusCommand command = new UpdateOrderStatusCommand(999L, "admin", true, OrderStatus.PAID);
 
-        assertThatThrownBy(() ->
-                handler.handle(new UpdateOrderStatusCommand(999L, "admin", true, OrderStatus.PAID)))
+        assertThatThrownBy(() -> handler.handle(command))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 }

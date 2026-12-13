@@ -111,8 +111,9 @@ class CategoryServiceTest {
     @Test
     void updateThrowsWhenNotFound() {
         when(categoryRepository.findById(99L)).thenReturn(Optional.empty());
+        CategoryRequest request = new CategoryRequest("New", "desc");
 
-        assertThatThrownBy(() -> categoryService.update(99L, new CategoryRequest("New", "desc")))
+        assertThatThrownBy(() -> categoryService.update(99L, request))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 

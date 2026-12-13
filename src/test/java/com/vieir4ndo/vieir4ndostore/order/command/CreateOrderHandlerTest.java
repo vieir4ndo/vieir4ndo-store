@@ -103,7 +103,7 @@ class CreateOrderHandlerTest {
         // 2 * 10 + 3 * 5 = 35
         assertThat(order.getTotal()).isEqualByComparingTo(BigDecimal.valueOf(35));
         assertThat(stockA.getQuantity()).isEqualTo(8);
-        assertThat(stockB.getQuantity()).isEqualTo(0);
+        assertThat(stockB.getQuantity()).isZero();
 
         verify(eventPublisher).publishEvent(eventCaptor.capture());
         OrderCreatedEvent event = eventCaptor.getValue();
