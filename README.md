@@ -23,11 +23,25 @@ com.vieir4ndo.vieir4ndostore
 │   ├── dto/
 │   └── service/
 ├── user/           # User data
-│   ├── controller/ dto/ domain/ repository/ service/
+│   ├── controller/ 
+│   ├── dto/ 
+│   ├── domain/ 
+│   ├── repository/ 
+│   ├── service/
 ├── catalog/        # Products, categories and stock
-│   ├── controller/ dto/ domain/ repository/ service/
+│   ├── controller/ 
+│   ├── dto/ 
+│   ├── domain/ 
+│   ├── repository/ 
+│   ├── service/
 ├── order/          # Orders (Command pattern + domain events)
-│   ├── controller/ dto/ domain/ command/ event/ repository/ service/
+│   ├── controller/ 
+│   ├── dto/ 
+│   ├── domain/ 
+│   ├── command/ 
+│   ├── event/ 
+│   ├── repository/ 
+│   ├── service/
 ├── security/       # JwtService, JwtAuthenticationFilter, UserDetailsService
 └── common/         # Config (Security/OpenAPI), global exceptions, base domain
 ```
