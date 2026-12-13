@@ -3,8 +3,11 @@ package com.vieir4ndo.vieir4ndostore.order.service;
 import com.vieir4ndo.vieir4ndostore.common.exception.ResourceNotFoundException;
 import com.vieir4ndo.vieir4ndostore.order.command.CreateOrderCommand;
 import com.vieir4ndo.vieir4ndostore.order.command.CreateOrderHandler;
+import com.vieir4ndo.vieir4ndostore.order.command.UpdateOrderStatusCommand;
+import com.vieir4ndo.vieir4ndostore.order.command.UpdateOrderStatusHandler;
 import com.vieir4ndo.vieir4ndostore.order.domain.Order;
 import com.vieir4ndo.vieir4ndostore.order.domain.OrderItem;
+import com.vieir4ndo.vieir4ndostore.order.domain.OrderStatus;
 import com.vieir4ndo.vieir4ndostore.order.dto.CreateOrderRequest;
 import com.vieir4ndo.vieir4ndostore.order.dto.OrderResponse;
 import com.vieir4ndo.vieir4ndostore.order.repository.OrderRepository;
@@ -22,6 +25,7 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final CreateOrderHandler createOrderHandler;
+    private final UpdateOrderStatusHandler updateOrderStatusHandler;
 
     public OrderResponse create(String username, CreateOrderRequest request) {
         List<CreateOrderCommand.Item> items = request.items().stream()
@@ -30,6 +34,13 @@ public class OrderService {
         Order order = createOrderHandler.handle(new CreateOrderCommand(username, items));
         return toResponse(order);
     }
+
+    public OrderResponse updateStatus(Long orderId, String requesterUsername, boolean requesterIsAdmin, OrderStatus newStatus) {
+        Order order = updateOrderStatusHandler.handle(
+                new UpdateOrderStatusCommand(orderId, requesterUsername, requesterIsAdmin, newStatus));
+        return toResponse(order);
+    }
+
 
     @Transactional(readOnly = true)
     public Page<OrderResponse> findByUser(String username, Pageable pageable) {
